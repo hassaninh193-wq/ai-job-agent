@@ -1,41 +1,33 @@
 import requests
-from bs4 import BeautifulSoup
 
 
 class SearchAgent:
 
     def search(self, query):
 
-        url = "https://www.google.com/search"
+        query = query.replace(" ", "+")
 
-        headers = {
-            "User-Agent": "Mozilla/5.0"
-        }
+        sites = [
+            f"https://www.indeed.com/jobs?q={query}&l=Romania",
+            f"https://www.linkedin.com/jobs/search/?keywords={query}&location=Romania",
+        ]
 
-        params = {
-            "q": query
-        }
+        results = []
 
-        response = requests.get(
-            url,
-            headers=headers,
-            params=params,
-            timeout=20
-        )
+        for url in sites:
+            try:
+                response = requests.get(
+                    url,
+                    headers={
+                        "User-Agent": "Mozilla/5.0"
+                    },
+                    timeout=10
+                )
 
-        soup = BeautifulSoup(response.text, "html.parser")
+                if response.status_code == 200:
+                    results.append(url)
 
-        links = []
+            except Exception:
+                pass
 
-        for a in soup.find_all("a", href=True):
-
-            href = a["href"]
-
-            if href.startswith("/url?q="):
-
-                real = href.split("/url?q=")[1].split("&")[0]
-
-                if real not in links:
-                    links.append(real)
-
-        return links[:10]
+        return results
